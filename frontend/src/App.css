@@ -235,12 +235,7 @@
   }
 }
 
-/* -----------------------------------------------------------
-   Readability refinement for the six-page student application
-   Keeps the existing purple/pink visual design while bringing
-   small labels, descriptions, forms and navigation to readable
-   desktop and mobile sizes.
------------------------------------------------------------- */
+
 .app-shell {
   font-size: 15px;
   line-height: 1.55;
@@ -365,4 +360,399 @@
   .answer-option { font-size: 13px; }
   .recommendation-resource-title h4 { font-size: 14px; }
   .app-footer { font-size: 10px; }
+}
+
+.profile-page {
+  max-width: 750px;
+}
+
+.profile-panel {
+  padding: 28px;
+}
+
+.profile-avatar {
+  width: 85px;
+  height: 85px;
+  margin: 10px auto 28px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: #eee9ff;
+  color: #745ed6;
+}
+
+.profile-input {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border: 1px solid #e5e5ed;
+  border-radius: 9px;
+  padding: 0 12px;
+  color: #7766d5;
+}
+
+.profile-input input,
+.profile-input select {
+  flex: 1;
+  width: 100%;
+  min-height: 44px;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: #45445c;
+  font: inherit;
+}
+
+.profile-success,
+.profile-error {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  padding: 12px;
+  border-radius: 8px;
+}
+
+.profile-success {
+  color: #24845e;
+  background: #eaf8f0;
+}
+
+.profile-error {
+  color: #c44d55;
+  background: #fff0f0;
+}
+
+/* ===================================
+   EDUPILOT ASSESSMENTS
+=================================== */
+
+.assessment-page {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.assessment-loading {
+  min-height: 250px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  color: #7564dc;
+}
+
+.assessment-selector {
+  padding: 22px;
+}
+
+.assessment-topic-select {
+  width: 100%;
+  max-width: 420px;
+  min-height: 44px;
+  border: 1px solid #e5e3ef;
+  border-radius: 9px;
+  padding: 10px 12px;
+  background: #fff;
+  color: #41415c;
+  font: inherit;
+  font-size: 14px;
+  outline: none;
+}
+
+.assessment-topic-select:focus {
+  border-color: #806ee0;
+  box-shadow: 0 0 0 3px #806ee01a;
+}
+
+.assessment-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.assessment-meta span {
+  font-size: 11px;
+  color: #77758e;
+  background: #f4f1ff;
+  padding: 7px 10px;
+  border-radius: 7px;
+}
+
+.assessment-questions {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 14px;
+}
+
+.question-card {
+  padding: 22px;
+}
+
+.question-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 15px;
+}
+
+.question-number {
+  color: #7764d9;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.8px;
+}
+
+.question-mark {
+  font-size: 11px;
+  color: #9290a5;
+  background: #f4f3f8;
+  padding: 6px 9px;
+  border-radius: 6px;
+}
+
+.question-card h3 {
+  color: #34344e;
+  font-size: 16px;
+  line-height: 1.6;
+  margin: 0 0 18px;
+}
+
+.answer-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.answer-option {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-height: 46px;
+  padding: 11px 13px;
+  border: 1px solid #e9e7f1;
+  border-radius: 8px;
+  background: #fff;
+  color: #56546c;
+  cursor: pointer;
+  font-size: 13px;
+  transition: 0.2s;
+}
+
+.answer-option:hover {
+  border-color: #b5a9ed;
+  background: #faf9ff;
+}
+
+.answer-option.selected {
+  border-color: #806ee0;
+  background: #f3f0ff;
+  color: #5c4dc2;
+}
+
+.answer-option input {
+  accent-color: #725ed5;
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+}
+
+.assessment-submit-area {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  margin: 17px 0 22px;
+}
+
+.assessment-submit-area > span {
+  font-size: 12px;
+  color: #85839b;
+}
+
+.assessment-result {
+  text-align: center;
+  padding: 28px;
+}
+
+.result-icon {
+  width: 70px;
+  height: 70px;
+  background: #f0edff;
+  color: #705cd6;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  margin: 0 auto 16px;
+}
+
+.assessment-result h2 {
+  color: #34344e;
+  font-size: 23px;
+  margin: 8px 0;
+}
+
+.result-score {
+  color: #705cd6;
+  font-size: 45px;
+  font-weight: 800;
+  margin: 16px 0 5px;
+}
+
+.assessment-result > p {
+  color: #89889c;
+  font-size: 13px;
+}
+
+.result-level {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 9px;
+  flex-wrap: wrap;
+  margin: 18px 0 28px;
+  color: #77758e;
+  font-size: 13px;
+}
+
+.result-level strong {
+  color: #6854ce;
+  background: #f0edff;
+  border-radius: 7px;
+  padding: 7px 12px;
+}
+
+.question-review {
+  margin-top: 22px;
+  text-align: left;
+}
+
+.question-review h3 {
+  color: #37374e;
+  font-size: 16px;
+  margin-bottom: 14px;
+}
+
+.review-item {
+  border: 1px solid #eceaf2;
+  padding: 15px;
+  border-radius: 9px;
+  margin-bottom: 12px;
+}
+
+.review-question {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  color: #44435c;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.review-question svg {
+  flex-shrink: 0;
+}
+
+.review-item > p {
+  color: #77758e;
+  font-size: 12px;
+  margin: 9px 0 0;
+}
+
+.review-item > p strong {
+  color: #48475f;
+}
+
+.review-explanation {
+  background: #f5f3ff;
+  border-radius: 7px;
+  padding: 10px;
+  line-height: 1.6;
+}
+
+.assessment-history {
+  padding: 22px;
+}
+
+.history-empty {
+  color: #9997aa;
+  text-align: center;
+  font-size: 13px;
+  padding: 20px;
+}
+
+.history-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.history-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 13px 0;
+  border-bottom: 1px solid #eeeeF3;
+}
+
+.history-item:last-child {
+  border-bottom: none;
+}
+
+.history-item div {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.history-item div strong {
+  color: #45445d;
+  font-size: 13px;
+}
+
+.history-item span {
+  color: #9997aa;
+  font-size: 10px;
+}
+
+.history-item > strong {
+  color: #705cd6;
+  font-size: 15px;
+}
+
+.assessment-error {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 13px;
+  background: #fff0f0;
+  color: #c44d55;
+  border-radius: 8px;
+  font-size: 12px;
+}
+
+@media (max-width: 600px) {
+  .answer-options {
+    grid-template-columns: 1fr;
+  }
+
+  .assessment-submit-area {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .assessment-submit-area .primary-button {
+    width: 100%;
+  }
+
+  .question-card {
+    padding: 16px;
+  }
+
+  .assessment-result {
+    padding: 18px;
+  }
 }

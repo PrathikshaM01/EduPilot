@@ -1,4 +1,6 @@
 import { useMemo, useState } from "react";
+import MyProfile from "./pages/MyProfile";
+import Assessments from "./pages/Assessments";
 import {
   GraduationCap,
   Home,
@@ -260,24 +262,45 @@ function AppShell({ userName, activePage, setActivePage }) {
   );
 }
 
-function renderPage(page, setActivePage, userName, searchQuery) {
-  switch (page) {
-    case "Dashboard":
-      return <DashboardPage userName={userName} setActivePage={setActivePage} />;
-    case "My Learning":
-      return <MyLearningPage setActivePage={setActivePage} searchQuery={searchQuery} />;
-    case "Recommendations":
-      return <Recommendations />;
-    case "Assessments":
-      return <AssessmentsPage />;
-    case "Progress":
-      return <ProgressPage />;
-    case "My Profile":
-      return <ProfilePage userName={userName} />;
-    default:
-      return <DashboardPage userName={userName} setActivePage={setActivePage} />;
-  }
+function renderPage(activePage, setActivePage, userName, searchQuery) {
+  return (
+    <div className="page-content">
+      {activePage === "Dashboard" ? (
+        <DashboardPage
+          userName={userName}
+          setActivePage={setActivePage}
+        />
+      ) : activePage === "Recommendations" ? (
+        <Recommendations />
+      ) : activePage === "Assessments" ? (
+        <AssessmentsPage />
+      ) : activePage === "My Profile" ? (
+        <MyProfile />
+      ) : (
+        <div className="coming-soon panel">
+          <div className="coming-icon">
+            <Sparkles size={30} />
+          </div>
+
+          <h2>{activePage}</h2>
+
+          <p>
+            This section will be developed in the upcoming EduPilot
+            implementation stages.
+          </p>
+
+          <button
+            className="primary-button"
+            onClick={() => setActivePage("Dashboard")}
+          >
+            Back to dashboard
+          </button>
+        </div>
+      )}
+    </div>
+  );
 }
+
 
 function DashboardPage({ userName, setActivePage }) {
   const firstName = userName.split(" ")[0] || "Learner";
