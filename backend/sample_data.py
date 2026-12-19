@@ -114,5 +114,93 @@ LEARNING_RESOURCES = [
         "difficulty": "Advanced",
         "description": "Explore advanced frontend development techniques.",
         "duration": 40
+    },
+        # JavaScript Resources
+    {
+        "id": 13,
+        "title": "JavaScript Fundamentals",
+        "topic": "JavaScript",
+        "format": "Video",
+        "difficulty": "Beginner",
+        "description": "Learn JavaScript variables, data types, operators and basic syntax.",
+        "duration": 20
+    },
+    {
+        "id": 14,
+        "title": "JavaScript Functions and Events",
+        "topic": "JavaScript",
+        "format": "Reading",
+        "difficulty": "Intermediate",
+        "description": "Understand functions, event handling and interactive programming.",
+        "duration": 30
+    },
+    {
+        "id": 15,
+        "title": "JavaScript Coding Exercises",
+        "topic": "JavaScript",
+        "format": "Practical",
+        "difficulty": "Advanced",
+        "description": "Practise JavaScript problem solving and programming challenges.",
+        "duration": 35
+    },
+
+    # Database Management Resources
+    {
+        "id": 16,
+        "title": "Database Fundamentals",
+        "topic": "Database Management",
+        "format": "Video",
+        "difficulty": "Beginner",
+        "description": "Learn database concepts, tables, records and relational databases.",
+        "duration": 20
+    },
+    {
+        "id": 17,
+        "title": "SQL Queries and Database Operations",
+        "topic": "Database Management",
+        "format": "Reading",
+        "difficulty": "Intermediate",
+        "description": "Understand SQL queries, filtering, joins and database operations.",
+        "duration": 30
+    },
+    {
+        "id": 18,
+        "title": "SQL Practical Exercises",
+        "topic": "Database Management",
+        "format": "Practical",
+        "difficulty": "Advanced",
+        "description": "Practise SQL queries, joins and database manipulation tasks.",
+        "duration": 40
+    },
+
+    # Java Resources
+    {
+        "id": 19,
+        "title": "Java Programming Fundamentals",
+        "topic": "Java",
+        "format": "Video",
+        "difficulty": "Beginner",
+        "description": "Learn Java syntax, variables, data types and basic programming.",
+        "duration": 20
+    },
+    {
+        "id": 20,
+        "title": "Java Object-Oriented Programming",
+        "topic": "Java",
+        "format": "Reading",
+        "difficulty": "Intermediate",
+        "description": "Understand classes, objects, inheritance and polymorphism.",
+        "duration": 35
+    },
+    {
+        "id": 21,
+        "title": "Java Programming Exercises",
+        "topic": "Java",
+        "format": "Practical",
+        "difficulty": "Advanced",
+        "description": "Practise Java programming through object-oriented coding exercises.",
+        "duration": 40
     }
+
+    
 ]

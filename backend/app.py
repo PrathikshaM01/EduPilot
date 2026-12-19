@@ -23,6 +23,7 @@ def health_check():
     })
 
 
+
 @app.route("/api/recommendations", methods=["POST"])
 def get_recommendations():
 
@@ -34,25 +35,82 @@ def get_recommendations():
             "message": "A valid JSON request body is required."
         }), 400
 
-    # Start with the demonstration profile.
-    student = DEMO_STUDENT.copy()
+    student_id = data.get("student_id", 1)
 
-    # Update the profile with the received information.
-    student["name"] = data.get("name", student["name"])
-    student["preferred_format"] = data.get(
+    if type(student_id) is not int or student_id < 1:
+        return jsonify({
+            "status": "error",
+            "message": "A valid student ID is required."
+        }), 400
+
+    # Load the saved student and latest assessment as defaults.
+    with get_connection() as connection:
+        student_record = connection.execute("""
+            SELECT student_id, name, preferred_format
+            FROM students
+            WHERE student_id = ?
+        """, (student_id,)).fetchone()
+
+        latest_assessment = connection.execute("""
+            SELECT topic, score
+            FROM assessments
+            WHERE student_id = ?
+            ORDER BY completed_at DESC, rowid DESC
+            LIMIT 1
+        """, (student_id,)).fetchone()
+
+    if student_record is None:
+        return jsonify({
+            "status": "error",
+            "message": "Student not found. Please create a student profile."
+        }), 404
+
+    # Values submitted from the editable Recommendations page take priority.
+    name = data.get("name", student_record["name"])
+    preferred_format = data.get(
         "preferred_format",
-        student["preferred_format"]
+        student_record["preferred_format"]
     )
-    student["latest_topic"] = data.get(
-        "latest_topic",
-        student["latest_topic"]
+
+    default_topic = (
+        latest_assessment["topic"]
+        if latest_assessment is not None
+        else DEMO_STUDENT["latest_topic"]
     )
+    default_score = (
+        latest_assessment["score"]
+        if latest_assessment is not None
+        else DEMO_STUDENT["latest_score"]
+    )
+
+    latest_topic = data.get("latest_topic", default_topic)
+    latest_score = data.get("latest_score", default_score)
+
+    # Validate the student name.
+    if not isinstance(name, str) or not name.strip():
+        return jsonify({
+            "status": "error",
+            "message": "Student name is required."
+        }), 400
+
+    name = name.strip()
+
+    # Validate that the subject is one of the six supported quiz subjects.
+    if not isinstance(latest_topic, str) or latest_topic not in QUIZZES:
+        return jsonify({
+            "status": "error",
+            "message": "Choose a valid subject from the six available subjects."
+        }), 400
 
     # Validate the assessment score.
+    if isinstance(latest_score, bool):
+        return jsonify({
+            "status": "error",
+            "message": "Assessment score must be a number between 0 and 100."
+        }), 400
+
     try:
-        score = float(
-            data.get("latest_score", student["latest_score"])
-        )
+        score = float(latest_score)
     except (ValueError, TypeError):
         return jsonify({
             "status": "error",
@@ -65,72 +123,43 @@ def get_recommendations():
             "message": "Assessment score must be between 0 and 100."
         }), 400
 
-    student["latest_score"] = score
-
-    # Validate preferred learning format.
+    # Validate the preferred learning format.
     allowed_formats = ["Video", "Reading", "Practical"]
 
-    selected_format = student["preferred_format"]
-
-    if not isinstance(selected_format, str):
+    if preferred_format not in allowed_formats:
         return jsonify({
             "status": "error",
-            "message": "Invalid learning format."
+            "message": "Choose Video, Reading or Practical as the learning format."
         }), 400
 
-    matching_format = next(
-        (
-            item for item in allowed_formats
-            if item.lower() == selected_format.lower()
-        ),
-        None
-    )
+    student = {
+        "id": student_id,
+        "name": name,
+        "preferred_format": preferred_format,
+        "latest_topic": latest_topic,
+        "latest_score": score
+    }
 
-    if matching_format is None:
-        return jsonify({
-            "status": "error",
-            "message": "Choose Video, Reading or Practical."
-        }), 400
+    # Read actual learning progress from SQLite; manual form edits do not change it.
+    with get_connection() as connection:
+        progress_records = connection.execute("""
+            SELECT resource_id, status
+            FROM learning_progress
+            WHERE student_id = ?
+        """, (student_id,)).fetchall()
 
-    student["preferred_format"] = matching_format
+    completed_ids = [
+        record["resource_id"]
+        for record in progress_records
+        if record["status"] == "completed"
+    ]
 
-    # Validate the student name and learning topic.
-    if not isinstance(student["name"], str) or not student["name"].strip():
-        return jsonify({
-            "status": "error",
-            "message": "Student name is required."
-        }), 400
+    in_progress_ids = [
+        record["resource_id"]
+        for record in progress_records
+        if record["status"] == "in_progress"
+    ]
 
-    if not isinstance(student["latest_topic"], str) or not student["latest_topic"].strip():
-        return jsonify({
-            "status": "error",
-            "message": "Learning topic is required."
-        }), 400
-
-    student["name"] = student["name"].strip()
-    student["latest_topic"] = student["latest_topic"].strip()
-
-    # Validate resource progress information.
-    completed_ids = data.get("completed_ids", [])
-    in_progress_ids = data.get("in_progress_ids", [])
-
-    for field_name, resource_ids in [
-        ("completed_ids", completed_ids),
-        ("in_progress_ids", in_progress_ids)
-    ]:
-        if (
-            not isinstance(resource_ids, list)
-            or any(
-                type(resource_id) is not int or resource_id < 1
-                for resource_id in resource_ids
-            )
-        ):
-            return jsonify({
-                "status": "error",
-                "message": f"{field_name} must be a list of positive integer IDs."
-            }), 400
-
-    # Validate recommendation limit.
     limit = data.get("limit", 3)
 
     if type(limit) is not int or not 1 <= limit <= len(LEARNING_RESOURCES):
@@ -139,7 +168,6 @@ def get_recommendations():
             "message": "Invalid recommendation limit."
         }), 400
 
-    # Ask the intelligent agent to analyse and recommend resources.
     result = learning_agent.recommend(
         student_profile=student,
         completed_ids=completed_ids,
@@ -149,8 +177,22 @@ def get_recommendations():
 
     return jsonify({
         "status": "success",
+        "student": {
+            "student_id": student_id,
+            "name": student["name"],
+            "preferred_format": student["preferred_format"]
+        },
+        "assessment_source": "manual_input" if (
+            "latest_topic" in data or "latest_score" in data
+        ) else ("database" if latest_assessment is not None else "demo_fallback"),
+        "latest_assessment": {
+            "topic": student["latest_topic"],
+            "score": student["latest_score"]
+        },
         **result
     })
+
+
 @app.route("/api/students", methods=["POST"])
 def create_student():
 
@@ -295,6 +337,231 @@ def get_resources():
         "total_resources": len(resources),
         "resources": [dict(resource) for resource in resources]
     })
+
+
+# ==========================================
+# STUDENT LEARNING RESOURCES AND PROGRESS
+# ==========================================
+
+@app.route("/api/students/<int:student_id>/resources", methods=["GET"])
+def get_student_resources(student_id):
+
+    with get_connection() as connection:
+
+        # Check whether the student exists.
+        student = connection.execute("""
+            SELECT student_id
+            FROM students
+            WHERE student_id = ?
+        """, (student_id,)).fetchone()
+
+        if student is None:
+            return jsonify({
+                "status": "error",
+                "message": "Student not found."
+            }), 404
+
+        # Retrieve all resources and their progress.
+        resources = connection.execute("""
+            SELECT
+                lr.resource_id,
+                lr.title,
+                lr.topic,
+                lr.format,
+                lr.difficulty,
+                lr.description,
+                lr.duration,
+
+                COALESCE(lp.status, 'not_started') AS status,
+
+                COALESCE(
+                    lp.completion_percentage, 0
+                ) AS completion_percentage,
+
+                lp.updated_at AS progress_updated_at
+
+            FROM learning_resources lr
+
+            LEFT JOIN learning_progress lp
+                ON lr.resource_id = lp.resource_id
+                AND lp.student_id = ?
+
+            ORDER BY lr.resource_id
+
+        """, (student_id,)).fetchall()
+
+    resource_list = [dict(resource) for resource in resources]
+
+    total_resources = len(resource_list)
+
+    started_resources = sum(
+        1 for resource in resource_list
+        if resource["status"] in ["in_progress", "completed"]
+    )
+
+    completed_resources = sum(
+        1 for resource in resource_list
+        if resource["status"] == "completed"
+    )
+
+    overall_progress = (
+        round(
+            sum(
+                resource["completion_percentage"]
+                for resource in resource_list
+            ) / total_resources
+        )
+        if total_resources > 0 else 0
+    )
+
+    return jsonify({
+        "status": "success",
+        "student_id": student_id,
+
+        "summary": {
+            "total_resources": total_resources,
+            "started_resources": started_resources,
+            "completed_resources": completed_resources,
+            "overall_progress": overall_progress
+        },
+
+        "resources": resource_list
+    })
+
+
+# ==========================================
+# UPDATE STUDENT LEARNING PROGRESS
+# ==========================================
+
+@app.route("/api/progress", methods=["POST"])
+def update_learning_progress():
+
+    data = request.get_json(silent=True)
+
+    if not isinstance(data, dict):
+        return jsonify({
+            "status": "error",
+            "message": "Valid JSON data is required."
+        }), 400
+
+    student_id = data.get("student_id")
+    resource_id = data.get("resource_id")
+    status = data.get("status")
+    completion = data.get("completion_percentage")
+
+    # Validate student and resource IDs.
+    if (
+        type(student_id) is not int or student_id < 1
+        or type(resource_id) is not int or resource_id < 1
+    ):
+        return jsonify({
+            "status": "error",
+            "message": "Valid student and resource IDs are required."
+        }), 400
+
+    # Validate progress status.
+    allowed_statuses = [
+        "not_started",
+        "in_progress",
+        "completed"
+    ]
+
+    if status not in allowed_statuses:
+        return jsonify({
+            "status": "error",
+            "message": "Invalid learning progress status."
+        }), 400
+
+    # Validate completion percentage.
+    if (
+        type(completion) is not int
+        or not 0 <= completion <= 100
+    ):
+        return jsonify({
+            "status": "error",
+            "message": "Completion percentage must be between 0 and 100."
+        }), 400
+
+    if status == "completed" and completion != 100:
+        return jsonify({
+            "status": "error",
+            "message": "Completed resources must have 100% progress."
+        }), 400
+
+    if status == "not_started" and completion != 0:
+        return jsonify({
+            "status": "error",
+            "message": "Not started resources must have 0% progress."
+        }), 400
+
+    if status == "in_progress" and completion == 100:
+        return jsonify({
+            "status": "error",
+            "message": "Use completed status for 100% progress."
+        }), 400
+
+    with get_connection() as connection:
+
+        # Confirm student exists.
+        student = connection.execute("""
+            SELECT student_id
+            FROM students
+            WHERE student_id = ?
+        """, (student_id,)).fetchone()
+
+        if student is None:
+            return jsonify({
+                "status": "error",
+                "message": "Student not found."
+            }), 404
+
+        # Confirm resource exists.
+        resource = connection.execute("""
+            SELECT resource_id
+            FROM learning_resources
+            WHERE resource_id = ?
+        """, (resource_id,)).fetchone()
+
+        if resource is None:
+            return jsonify({
+                "status": "error",
+                "message": "Learning resource not found."
+            }), 404
+
+        # Insert or update learning progress.
+        connection.execute("""
+            INSERT INTO learning_progress (
+                student_id,
+                resource_id,
+                status,
+                completion_percentage
+            )
+            VALUES (?, ?, ?, ?)
+
+            ON CONFLICT(student_id, resource_id)
+            DO UPDATE SET
+                status = excluded.status,
+                completion_percentage = excluded.completion_percentage,
+                updated_at = CURRENT_TIMESTAMP
+
+        """, (
+            student_id,
+            resource_id,
+            status,
+            completion
+        ))
+
+        connection.commit()
+
+    return jsonify({
+        "status": "success",
+        "message": "Learning progress updated successfully.",
+        "student_id": student_id,
+        "resource_id": resource_id,
+        "status_value": status,
+        "completion_percentage": completion
+    })
+
 
     # ==========================================
 # QUIZ APIs

@@ -756,3 +756,463 @@
     padding: 18px;
   }
 }
+.submit-assessment-btn {
+  background-color: #7c3aed;
+  color: #ffffff;
+  border: none;
+  border-radius: 10px;
+  padding: 12px 24px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.submit-assessment-btn:hover {
+  background-color: #6d28d9;
+}
+
+.submit-assessment-btn:disabled {
+  background-color: #c4b5fd;
+  color: #ffffff;
+  cursor: not-allowed;
+}
+
+/* ==============================
+   MY PROFILE PAGE
+============================== */
+
+.profile-page {
+  width: 100%;
+  max-width: 1050px;
+  margin: 0 auto;
+}
+
+/* Main profile card */
+.profile-panel {
+  padding: 30px;
+  border: 1px solid #eee5f4;
+  border-radius: 18px;
+  background: #ffffff;
+  box-shadow: 0 8px 25px rgba(91, 45, 120, 0.06);
+}
+
+/* Profile heading */
+.profile-panel .panel-heading {
+  margin-bottom: 25px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid #f0e8f5;
+}
+
+.profile-panel .panel-heading h3 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 8px;
+  color: #49345e;
+  font-size: 21px;
+  font-weight: 700;
+}
+
+.profile-panel .panel-heading h3 svg {
+  color: #873cc0;
+}
+
+.profile-panel .panel-heading p {
+  margin: 0;
+  color: #95899e;
+  font-size: 14px;
+}
+
+/* Profile avatar */
+.profile-avatar {
+  display: grid;
+  place-items: center;
+  width: 100px;
+  height: 100px;
+  margin: 10px auto 28px;
+  border: 6px solid #f8eafa;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #a855f7, #d66bc8);
+  color: #ffffff;
+  box-shadow: 0 5px 15px rgba(145, 65, 180, 0.16);
+}
+
+/* Profile form */
+.profile-panel form {
+  display: grid;
+  gap: 22px;
+  width: 100%;
+  max-width: 650px;
+  margin: 0 auto;
+}
+
+.profile-panel .form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.profile-panel .form-group label {
+  color: #574568;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+/* Input and dropdown containers */
+.profile-input {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 50px;
+  padding: 0 14px;
+  border: 1px solid #e9dff0;
+  border-radius: 11px;
+  background: #fcfaff;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.profile-input > svg {
+  flex-shrink: 0;
+  color: #9b63b8;
+}
+
+.profile-input input,
+.profile-input select {
+  width: 100%;
+  min-width: 0;
+  min-height: 48px;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: #51415f;
+  font-family: inherit;
+  font-size: 14px;
+}
+
+.profile-input:focus-within {
+  border-color: #9b55c5;
+  background: #ffffff;
+  box-shadow: 0 0 0 3px rgba(155, 85, 197, 0.10);
+}
+
+/* Save button */
+.profile-panel .primary-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  justify-self: start;
+  min-height: 46px;
+  padding: 0 24px;
+  border: none;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #873cc0, #a64bc7);
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.profile-panel .primary-button:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 5px 14px rgba(135, 60, 192, 0.25);
+}
+
+.profile-panel .primary-button:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+/* Success and error messages */
+.profile-success,
+.profile-error {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 12px 14px;
+  border-radius: 9px;
+  font-size: 13px;
+}
+
+.profile-success {
+  background: #edf9f3;
+  color: #23845b;
+}
+
+.profile-error {
+  background: #fff1f1;
+  color: #c34d4d;
+}
+
+/* Responsive layout */
+@media (max-width: 600px) {
+  .profile-panel {
+    padding: 20px 16px;
+  }
+
+  .profile-panel .panel-heading h3 {
+    font-size: 18px;
+  }
+
+  .profile-panel .primary-button {
+    width: 100%;
+  }
+}
+
+/* Profile avatar - purple gradient */
+.profile-panel .profile-avatar-styled {
+  width: 100px;
+  height: 100px;
+  display: grid;
+  place-items: center;
+  margin: 10px auto 28px;
+  border: 6px solid #f8eafa;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #873cc0, #d66bc8);
+  color: #ffffff;
+  box-shadow: 0 5px 15px rgba(135, 60, 192, 0.18);
+}
+
+/* Save Changes button */
+.profile-panel button.profile-save-button {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-height: 46px;
+  padding: 0 25px;
+  border: none;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #873cc0, #a64bc7);
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.profile-panel button.profile-save-button:hover:not(:disabled) {
+  background: linear-gradient(135deg, #702eaa, #913bb4);
+  transform: translateY(-2px);
+  box-shadow: 0 5px 14px rgba(135, 60, 192, 0.25);
+}
+
+.profile-panel button.profile-save-button:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+/* =================================
+   ASSESSMENT INTRO BANNER
+================================= */
+
+.assessment-hero {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 25px 28px;
+  border: 1px solid #eee2f5;
+  border-radius: 17px;
+  background: linear-gradient(
+    110deg,
+    #f8f3ff 0%,
+    #fff5fc 100%
+  );
+}
+
+.assessment-hero-content {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.assessment-hero-icon {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 58px;
+  height: 58px;
+  border-radius: 15px;
+  background: linear-gradient(135deg, #873cc0, #c45dbb);
+  color: #ffffff;
+  box-shadow: 0 5px 13px rgba(135, 60, 192, 0.18);
+}
+
+.assessment-hero-text > span {
+  display: block;
+  margin-bottom: 7px;
+  color: #9251b5;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.1px;
+}
+
+.assessment-hero-text h2 {
+  margin: 0 0 7px;
+  color: #382b48;
+  font-size: 24px;
+  font-weight: 700;
+}
+
+.assessment-hero-text p {
+  margin: 0;
+  color: #83788e;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.assessment-hero-count {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  min-width: 105px;
+  padding: 14px 18px;
+  border: 1px solid #eee2f5;
+  border-radius: 13px;
+  background: #ffffff;
+}
+
+.assessment-hero-count strong {
+  color: #873cc0;
+  font-size: 27px;
+  font-weight: 700;
+}
+
+.assessment-hero-count span {
+  margin-top: 3px;
+  color: #91859c;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+/* Mobile responsiveness */
+@media (max-width: 600px) {
+  .assessment-hero {
+    align-items: flex-start;
+    padding: 20px;
+    gap: 15px;
+  }
+
+  .assessment-hero-content {
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .assessment-hero-icon {
+    width: 46px;
+    height: 46px;
+  }
+
+  .assessment-hero-text h2 {
+    font-size: 19px;
+  }
+
+  .assessment-hero-text p {
+    font-size: 12px;
+  }
+
+  .assessment-hero-count {
+    min-width: 65px;
+    padding: 10px;
+  }
+}
+
+/* My Learning - resource progress controls */
+
+.my-learning-page {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.resource-status-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 14px 0;
+}
+
+.resource-status {
+  display: inline-flex;
+  padding: 6px 10px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: capitalize;
+}
+
+.status-not_started {
+  color: #766d85;
+  background: #f1edf5;
+}
+
+.status-in_progress {
+  color: #8750b8;
+  background: #f3eafa;
+}
+
+.status-completed {
+  color: #23845b;
+  background: #eaf8f0;
+}
+
+.resource-duration {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: #92869b;
+  font-size: 11px;
+}
+
+.resource-progress-control {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.resource-progress-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: #74677f;
+  font-size: 12px;
+}
+
+.resource-progress-label strong {
+  color: #873cc0;
+}
+
+.resource-progress-range {
+  width: 100%;
+  accent-color: #873cc0;
+  cursor: pointer;
+}
+
+.resource-action {
+  width: 100%;
+  justify-content: center;
+}
+
+.resource-completed-message {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 13px;
+  padding: 11px;
+  border-radius: 9px;
+  background: #edf9f3;
+  color: #23845b;
+  font-size: 12px;
+  font-weight: 600;
+}

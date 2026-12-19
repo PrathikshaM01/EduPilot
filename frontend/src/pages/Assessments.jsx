@@ -17,6 +17,9 @@ const TOPICS = [
   "Python",
   "Data Structures",
   "Web Development",
+  "JavaScript",
+  "Database Management",
+  "Java",
 ];
 
 function Assessments() {
@@ -145,18 +148,25 @@ function Assessments() {
 
   return (
     <div className="assessment-page">
-      <section className="recommendation-intro">
-        <div className="recommendation-intro-icon">
-          <ClipboardCheck size={27} />
-        </div>
+      <section className="assessment-hero">
+    <div className="assessment-hero-content">
+    <div className="assessment-hero-icon">
+      <ClipboardCheck size={27} />
+    </div>
 
-        <div>
-          <span className="section-label">LEARNING ASSESSMENT</span>
-          <h2>Test Your Understanding</h2>
-          <p>
-            Complete a short assessment and let EduPilot analyse
-            your learning performance.
-          </p>
+    <div className="assessment-hero-text">
+      <span>YOUR LEARNING JOURNEY</span>
+         <h2>Assess Your Knowledge</h2>
+            <p>
+             Test your understanding, discover your strengths,
+             and identify the topics you need to improve.
+           </p>
+        </div>
+     </div>
+
+        <div className="assessment-hero-count">
+           <strong>{TOPICS.length}</strong>
+           <span>Quiz Subjects</span>
         </div>
       </section>
 
@@ -253,7 +263,7 @@ function Assessments() {
 
             <button
               type="submit"
-              className="primary-button"
+              className="submit-assessment-btn"
               disabled={submitting}
             >
               {submitting ? (
@@ -263,7 +273,7 @@ function Assessments() {
                 </>
               ) : (
                 <>
-                  <ClipboardCheck size={18} />
+                  
                   Submit Assessment
                 </>
               )}

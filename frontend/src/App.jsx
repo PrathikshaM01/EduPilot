@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import MyProfile from "./pages/MyProfile";
 import Assessments from "./pages/Assessments";
 import {
@@ -19,16 +19,22 @@ import {
   X,
   CheckCircle2,
   Code,
+  Braces,
+  Coffee,
+  Globe,
+  Terminal,
   Database,
   Smartphone,
   Layers,
   BrainCircuit,
   FileText,
+  LoaderCircle,
   Play,
 } from "lucide-react";
 import Recommendations from "./pages/Recommendations";
 import "./App.css";
 
+const STUDENT_ID = 1;
 // Demonstration learning-resource catalogue. These records will move to SQLite.
 const courseCatalog = [
   {
@@ -270,10 +276,17 @@ function renderPage(activePage, setActivePage, userName, searchQuery) {
           userName={userName}
           setActivePage={setActivePage}
         />
+      ) : activePage === "My Learning" ? (
+        <MyLearningPage
+          setActivePage={setActivePage}
+          searchQuery={searchQuery}
+        />
       ) : activePage === "Recommendations" ? (
         <Recommendations />
       ) : activePage === "Assessments" ? (
-        <AssessmentsPage />
+        <Assessments />
+      ) : activePage === "Progress" ? (
+        <ProgressPage />
       ) : activePage === "My Profile" ? (
         <MyProfile />
       ) : (
@@ -281,14 +294,8 @@ function renderPage(activePage, setActivePage, userName, searchQuery) {
           <div className="coming-icon">
             <Sparkles size={30} />
           </div>
-
           <h2>{activePage}</h2>
-
-          <p>
-            This section will be developed in the upcoming EduPilot
-            implementation stages.
-          </p>
-
+          <p>This section is not available yet.</p>
           <button
             className="primary-button"
             onClick={() => setActivePage("Dashboard")}
@@ -302,30 +309,152 @@ function renderPage(activePage, setActivePage, userName, searchQuery) {
 }
 
 
+
 function DashboardPage({ userName, setActivePage }) {
-  const firstName = userName.split(" ")[0] || "Learner";
-  const overallProgress = Math.round(
-    courseCatalog.reduce((total, course) => total + course.progress, 0) / courseCatalog.length
+  const [studentName, setStudentName] = useState(userName);
+  const [resources, setResources] = useState([]);
+  const [summary, setSummary] = useState({
+    total_resources: 0,
+    started_resources: 0,
+    completed_resources: 0,
+    overall_progress: 0,
+  });
+  const [assessments, setAssessments] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    async function loadDashboard() {
+      try {
+        setLoading(true);
+        setError("");
+
+        const [resourceResponse, assessmentResponse, studentResponse] =
+          await Promise.all([
+            fetch("/api/students/1/resources"),
+            fetch("/api/assessments/1"),
+            fetch("/api/students/1"),
+          ]);
+
+        const resourceData = await resourceResponse.json();
+        const assessmentData = await assessmentResponse.json();
+        const studentData = await studentResponse.json();
+
+        if (!resourceResponse.ok || resourceData.status !== "success") {
+          throw new Error("Unable to load learning resources.");
+        }
+
+        if (!assessmentResponse.ok || assessmentData.status !== "success") {
+          throw new Error("Unable to load assessment history.");
+        }
+
+        if (!studentResponse.ok || studentData.status !== "success") {
+          throw new Error("Unable to load student information.");
+        }
+
+        setResources(resourceData.resources || []);
+        setSummary(resourceData.summary);
+        setAssessments(assessmentData.assessments || []);
+        setStudentName(studentData.student.name || userName);
+      } catch (err) {
+        setError(err.message);
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    loadDashboard();
+  }, [userName]);
+
+  if (loading) {
+    return (
+      <div className="assessment-loading">
+        <p>Loading your dashboard...</p>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="assessment-error">
+        {error}
+      </div>
+    );
+  }
+
+  const inProgressResources = resources.filter(
+    (resource) => resource.status === "in_progress"
   );
+
+  const notStartedCount = resources.filter(
+    (resource) => resource.status === "not_started"
+  ).length;
+
+  const completedCount = summary.completed_resources;
+  const totalResources = summary.total_resources;
+
+  const completedShare = totalResources
+    ? (completedCount / totalResources) * 100
+    : 0;
+
+  const inProgressShare = totalResources
+    ? (summary.started_resources - completedCount) / totalResources * 100
+    : 0;
+
+  const latestAssessment = assessments[0];
 
   return (
     <>
       <section className="dashboard-welcome">
         <div>
           <span className="eyebrow">YOUR LEARNING OVERVIEW</span>
-          <h2>Hello, {firstName}! <span className="wave">👋</span></h2>
+          <h2>
+            Hello, {studentName.split(" ")[0]}!{" "}
+            <span className="wave">👋</span>
+          </h2>
           <p>Continue your learning journey with EduPilot.</p>
         </div>
-        <button className="button button-primary" onClick={() => setActivePage("My Learning")}>
+
+        <button
+          className="button button-primary"
+          onClick={() => setActivePage("My Learning")}
+        >
           Explore learning <ArrowRight size={16} />
         </button>
       </section>
 
       <section className="stat-grid">
-        <StatCard icon={BookOpen} label="Learning resources" value="6" note="Available in your study space" tone="pink" />
-        <StatCard icon={ClipboardCheck} label="Practice questions" value="3" note="Check your understanding" tone="purple" />
-        <StatCard icon={TrendingUp} label="Overall progress" value={`${overallProgress}%`} note="Based on listed learning resources" tone="blue" />
-        <StatCard icon={Sparkles} label="Learning agent" value="Ready" note="Personalised recommendations" tone="orange" />
+        <StatCard
+          icon={BookOpen}
+          label="Learning resources"
+          value={totalResources}
+          note="Available in your study space"
+          tone="pink"
+        />
+
+        <StatCard
+          icon={ClipboardCheck}
+          label="Assessments taken"
+          value={assessments.length}
+          note="Stored assessment attempts"
+          tone="purple"
+        />
+
+        <StatCard
+          icon={TrendingUp}
+          label="Overall progress"
+          value={`${summary.overall_progress}%`}
+          note="Based on saved learning progress"
+          tone="blue"
+        />
+
+        <StatCard
+          icon={Sparkles}
+          label="Resources completed"
+          value={completedCount}
+          note="Successfully completed"
+          tone="orange"
+        />
       </section>
 
       <section className="dashboard-grid dashboard-grid-main">
@@ -336,41 +465,101 @@ function DashboardPage({ userName, setActivePage }) {
             action="View learning"
             onAction={() => setActivePage("My Learning")}
           />
-          {courseCatalog.filter((course) => course.progress > 0).map((course) => (
-            <div className="continue-course" key={course.id}>
-              <div className="continue-photo">
-                <img src={course.image} alt={`${course.title} course`} />
-              </div>
-              <div className="continue-details">
-                <span className="mini-label">{course.category.toUpperCase()}</span>
-                <strong>{course.title}</strong>
-                <small>{course.lessons} learning lessons</small>
-                <div className="progress-line">
-                  <i style={{ width: `${course.progress}%` }} />
+
+          {inProgressResources.length === 0 ? (
+            <p className="dashboard-helper-text">
+              No learning resources are currently in progress.
+              Start a resource from My Learning.
+            </p>
+          ) : (
+            inProgressResources.map((resource) => {
+              const { icon: ResourceIcon, image: resourceImage } =
+                getResourceVisual(resource.topic);
+
+              return (
+                <div
+                  className="continue-course"
+                  key={resource.resource_id}
+                >
+                  <div className="continue-photo">
+                    {resourceImage ? (
+                      <img
+                        src={resourceImage}
+                        alt={`${resource.topic} logo`}
+                        style={{
+                          width: "100%",
+                          height: "100%",
+                          objectFit: "contain",
+                          padding: "8px",
+                          boxSizing: "border-box",
+                        }}
+                      />
+                    ) : (
+                      <ResourceIcon size={24} />
+                    )}
+                  </div>
+
+                  <div className="continue-details">
+                    <span className="mini-label">
+                      {resource.topic.toUpperCase()}
+                    </span>
+
+                    <strong>{resource.title}</strong>
+
+                    <small>
+                      {resource.duration} minutes · {resource.format}
+                    </small>
+
+                    <div className="progress-line">
+                      <i
+                        style={{
+                          width: `${resource.completion_percentage}%`,
+                        }}
+                      />
+                    </div>
+                  </div>
+
+                  <div className="continue-percent">
+                    {resource.completion_percentage}%
+                  </div>
+
+                  <button
+                    className="icon-square"
+                    onClick={() => setActivePage("My Learning")}
+                    aria-label={`Continue ${resource.title}`}
+                  >
+                    <ArrowRight size={16} />
+                  </button>
                 </div>
-              </div>
-              <div className="continue-percent">{course.progress}%</div>
-              <button
-                className="icon-square"
-                onClick={() => setActivePage("My Learning")}
-                aria-label={`Open ${course.title}`}
-              >
-                <Play size={16} />
-              </button>
-            </div>
-          ))}
+              );
+            })
+          )}
         </div>
 
         <div className="panel daily-pick-panel">
-          <PanelHeading title="Personalised Learning" subtitle="Recommendations based on your needs" />
+          <PanelHeading
+            title="Personalised Learning"
+            subtitle="Recommendations based on your needs"
+          />
+
           <div className="daily-pick">
-            <span className="daily-pick-icon"><Sparkles size={25} /></span>
+            <span className="daily-pick-icon">
+              <Sparkles size={25} />
+            </span>
+
             <div>
               <strong>Get a learning recommendation</strong>
-              <p>EduPilot analyses your assessment result, topic, preferences and learning progress.</p>
+              <p>
+                EduPilot analyses your assessment results,
+                learning preferences and progress.
+              </p>
             </div>
           </div>
-          <button className="button button-soft full-button" onClick={() => setActivePage("Recommendations")}>
+
+          <button
+            className="button button-soft full-button"
+            onClick={() => setActivePage("Recommendations")}
+          >
             Open recommendations <ArrowRight size={15} />
           </button>
         </div>
@@ -384,19 +573,39 @@ function DashboardPage({ userName, setActivePage }) {
             action="View progress"
             onAction={() => setActivePage("Progress")}
           />
+
           <div className="progress-summary-content">
             <div
               className="donut-chart"
               style={{
-                background: `conic-gradient(#8535ad 0 ${overallProgress}%, #ed5caf ${overallProgress}% ${Math.min(overallProgress + 10, 100)}%, #f3e9f4 ${Math.min(overallProgress + 10, 100)}% 100%)`,
+                background: `conic-gradient(
+                  #8535ad 0% ${completedShare}%,
+                  #ed5caf ${completedShare}% ${completedShare + inProgressShare}%,
+                  #f3e9f4 ${completedShare + inProgressShare}% 100%
+                )`,
               }}
             >
-              <div><strong>{overallProgress}%</strong><small>Complete</small></div>
+              <div>
+                <strong>{summary.overall_progress}%</strong>
+                <small>Complete</small>
+              </div>
             </div>
+
             <div className="chart-legend">
-              <span><i className="legend-dot done" />Completed <b>0</b></span>
-              <span><i className="legend-dot ongoing" />In progress <b>2</b></span>
-              <span><i className="legend-dot not-started" />Not started <b>4</b></span>
+              <span>
+                <i className="legend-dot done" />
+                Completed <b>{completedCount}</b>
+              </span>
+
+              <span>
+                <i className="legend-dot ongoing" />
+                In progress <b>{inProgressResources.length}</b>
+              </span>
+
+              <span>
+                <i className="legend-dot not-started" />
+                Not started <b>{notStartedCount}</b>
+              </span>
             </div>
           </div>
         </div>
@@ -404,21 +613,40 @@ function DashboardPage({ userName, setActivePage }) {
         <div className="panel quiz-summary-panel">
           <PanelHeading
             title="Practice Assessment"
-            subtitle="Check your current understanding"
+            subtitle="Your latest assessment result"
             action="Take quiz"
             onAction={() => setActivePage("Assessments")}
           />
-          <div className="quiz-row">
-            <span className="quiz-row-icon"><FileText size={15} /></span>
-            <span>Web Development Basics</span>
-            <strong>3 questions</strong>
-          </div>
-          <p className="dashboard-helper-text">Your assessment results can guide future learning recommendations.</p>
+
+          {latestAssessment ? (
+            <>
+              <div className="quiz-row">
+                <span className="quiz-row-icon">
+                  <FileText size={15} />
+                </span>
+
+                <span>{latestAssessment.topic}</span>
+
+                <strong>{latestAssessment.score}%</strong>
+              </div>
+
+              <p className="dashboard-helper-text">
+                {latestAssessment.correct_answers} out of{" "}
+                {latestAssessment.total_questions} correct answers.
+              </p>
+            </>
+          ) : (
+            <p className="dashboard-helper-text">
+              You have not completed an assessment yet.
+              Take your first quiz to evaluate your understanding.
+            </p>
+          )}
         </div>
       </section>
     </>
   );
 }
+
 
 function StatCard({ icon: Icon, label, value, note, tone }) {
   return (
@@ -449,80 +677,443 @@ function PanelHeading({ title, subtitle, action, onAction }) {
   );
 }
 
-function CourseCard({ course, onContinue }) {
-  const Icon = course.icon;
 
-  return (
-    <article className="catalog-card">
-      <div className={`catalog-art tone-${course.tone}`}>
-        {course.image ? <img className="catalog-photo" src={course.image} alt={`${course.title} course`} /> : <Icon size={38} />}
-        <span className="catalog-photo-shade" />
-        <span className="catalog-art-label">{course.category}</span>
-      </div>
-      <div className="catalog-card-body">
-        <span className="mini-label">{course.level.toUpperCase()} · {course.lessons} LESSONS</span>
-        <h3>{course.title}</h3>
-        <p>{course.subtitle}</p>
-        <div className="catalog-progress-row">
-          <span>Progress</span>
-          <strong>{course.progress}%</strong>
-        </div>
-        <div className="progress-line">
-          <i style={{ width: `${course.progress}%` }} />
-        </div>
-        <div className="catalog-card-bottom">
-          <span><Clock3 size={14} /> {course.duration}</span>
-          <button className="button button-soft button-xs" onClick={onContinue}>
-            {course.progress > 0 ? "Continue" : "Start learning"} <ArrowRight size={13} />
-          </button>
-        </div>
-      </div>
-    </article>
-  );
+function getResourceVisual(topic) {
+  const value = topic.toLowerCase();
+
+  // Use the supplied subject logos for Python, Java and JavaScript.
+  if (value.includes("javascript")) {
+    return {
+      icon: Braces,
+      tone: "orange",
+      image: "/images/javascript-logo.png",
+    };
+  }
+
+  if (value.includes("python")) {
+    return {
+      icon: Terminal,
+      tone: "blue",
+      image: "/images/python-logo.png",
+    };
+  }
+
+  if (value === "java" || value.includes("java programming")) {
+    return {
+      icon: Coffee,
+      tone: "orange",
+      image: "/images/java-logo.png",
+    };
+  }
+
+  if (value.includes("data structure")) {
+    return { icon: Layers, tone: "cyan" };
+  }
+
+  if (value.includes("database")) {
+    return { icon: Database, tone: "pink" };
+  }
+
+  if (value.includes("mobile")) {
+    return { icon: Smartphone, tone: "orange" };
+  }
+
+  if (value.includes("ai")) {
+    return { icon: BrainCircuit, tone: "purple" };
+  }
+
+  if (value.includes("web")) {
+    return { icon: Globe, tone: "violet" };
+  }
+
+  return { icon: Code, tone: "blue" };
 }
 
+
 function MyLearningPage({ setActivePage, searchQuery }) {
-  const [category, setCategory] = useState("All Categories");
-  const categories = ["All Categories", "Development", "Programming", "Technology"];
-  const filteredCourses = useMemo(() => {
+  const [resources, setResources] = useState([]);
+  const [summary, setSummary] = useState(null);
+
+  const [category, setCategory] = useState("All Topics");
+  const [draftProgress, setDraftProgress] = useState({});
+
+  const [loading, setLoading] = useState(true);
+  const [updatingId, setUpdatingId] = useState(null);
+  const [error, setError] = useState("");
+  const [message, setMessage] = useState("");
+
+  useEffect(() => {
+    loadResources();
+  }, []);
+
+  // Retrieve learning resources and progress from SQLite.
+  async function loadResources(showLoader = true) {
+    if (showLoader) {
+      setLoading(true);
+    }
+
+    setError("");
+
+    try {
+      const response = await fetch(
+        `/api/students/${STUDENT_ID}/resources`
+      );
+
+      const data = await response.json();
+
+      if (!response.ok || data.status !== "success") {
+        throw new Error(
+          data.message || "Unable to load learning resources."
+        );
+      }
+
+      setResources(data.resources || []);
+      setSummary(data.summary || null);
+      setDraftProgress({});
+
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      if (showLoader) {
+        setLoading(false);
+      }
+    }
+  }
+
+  // Update the student's learning progress in SQLite.
+  async function saveResourceProgress(resource, status, percentage) {
+    setUpdatingId(resource.resource_id);
+    setError("");
+    setMessage("");
+
+    try {
+      const response = await fetch("/api/progress", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          student_id: STUDENT_ID,
+          resource_id: resource.resource_id,
+          status,
+          completion_percentage: percentage,
+        }),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok || data.status !== "success") {
+        throw new Error(
+          data.message || "Unable to update learning progress."
+        );
+      }
+
+      setMessage(`${resource.title} progress updated successfully.`);
+
+      await loadResources(false);
+
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setUpdatingId(null);
+    }
+  }
+
+  // Generate topic filters from actual database resources.
+  const categories = useMemo(() => {
+    const topics = [...new Set(
+      resources.map((resource) => resource.topic)
+    )];
+
+    return ["All Topics", ...topics];
+  }, [resources]);
+
+  // Apply topic and search filters.
+  const filteredResources = useMemo(() => {
     const query = searchQuery.trim().toLowerCase();
-    return courseCatalog.filter((course) => {
-      const matchesCategory = category === "All Categories" || course.category === category;
-      const matchesSearch = !query || `${course.title} ${course.subtitle} ${course.category}`.toLowerCase().includes(query);
+
+    return resources.filter((resource) => {
+      const matchesCategory =
+        category === "All Topics" ||
+        resource.topic === category;
+
+      const searchableText = [
+        resource.title,
+        resource.topic,
+        resource.description,
+        resource.format,
+        resource.difficulty,
+      ].join(" ").toLowerCase();
+
+      const matchesSearch =
+        !query || searchableText.includes(query);
+
       return matchesCategory && matchesSearch;
     });
-  }, [category, searchQuery]);
+  }, [resources, category, searchQuery]);
+
+  if (loading) {
+    return (
+      <div className="assessment-loading">
+        <LoaderCircle size={28} />
+        <p>Loading your learning resources...</p>
+      </div>
+    );
+  }
 
   return (
-    <>
+    <div className="my-learning-page">
+
+      {/* Page heading */}
       <div className="page-intro-row">
         <div>
           <span className="eyebrow">YOUR STUDY SPACE</span>
           <h2>My Learning</h2>
-          <p>View learning resources, continue lessons and practise your skills.</p>
+          <p>
+            Explore resources, continue learning and track your completion.
+          </p>
         </div>
+
         <div className="filter-control">
-          <span>Category</span>
-          <select value={category} onChange={(event) => setCategory(event.target.value)} aria-label="Filter learning resources by category">
-            {categories.map((item) => <option key={item}>{item}</option>)}
+          <span>Topic</span>
+
+          <select
+            value={category}
+            onChange={(event) => setCategory(event.target.value)}
+            aria-label="Filter resources by topic"
+          >
+            {categories.map((item) => (
+              <option key={item} value={item}>
+                {item}
+              </option>
+            ))}
           </select>
         </div>
       </div>
 
+      {/* Resource summary */}
+      {summary && (
+        <section className="stat-grid">
+          <StatCard
+            icon={BookOpen}
+            label="Available resources"
+            value={summary.total_resources}
+            note="Learning materials"
+            tone="purple"
+          />
+
+          <StatCard
+            icon={Play}
+            label="Started resources"
+            value={summary.started_resources}
+            note="Started or completed"
+            tone="blue"
+          />
+
+          <StatCard
+            icon={CheckCircle2}
+            label="Completed resources"
+            value={summary.completed_resources}
+            note="Successfully completed"
+            tone="pink"
+          />
+
+          <StatCard
+            icon={TrendingUp}
+            label="Overall progress"
+            value={`${summary.overall_progress}%`}
+            note="Average completion"
+            tone="orange"
+          />
+        </section>
+      )}
+
+      {message && (
+        <div className="profile-success">
+          <CheckCircle2 size={17} />
+          {message}
+        </div>
+      )}
+
+      {error && (
+        <div className="recommendation-error">
+          <AlertCircle size={18} />
+          <span>{error}</span>
+        </div>
+      )}
+
+      {/* Learning resource catalogue */}
       <div className="catalog-grid">
-        {filteredCourses.map((course) => (
-          <CourseCard key={course.id} course={course} onContinue={() => setActivePage("Assessments")} />
-        ))}
+
+        {filteredResources.map((resource) => {
+          const { icon: Icon, tone } =
+            getResourceVisual(resource.topic);
+
+          const visualCourse = courseCatalog.find((course) =>
+            course.title.toLowerCase().includes(
+              resource.topic.toLowerCase()
+            )
+          );
+
+          const percentage =
+            draftProgress[resource.resource_id] ??
+            resource.completion_percentage;
+
+          const isUpdating =
+            updatingId === resource.resource_id;
+
+          return (
+            <article
+              className="catalog-card"
+              key={resource.resource_id}
+            >
+
+              <div className={`catalog-art tone-${tone}`}>
+
+                {visualCourse?.image ? (
+                  <img
+                    className="catalog-photo"
+                    src={visualCourse.image}
+                    alt={`${resource.topic} learning`}
+                  />
+                ) : (
+                  <Icon size={38} />
+                )}
+
+                <span className="catalog-photo-shade" />
+
+                <span className="catalog-art-label">
+                  {resource.topic}
+                </span>
+
+              </div>
+
+              <div className="catalog-card-body">
+
+                <span className="mini-label">
+                  {resource.difficulty.toUpperCase()} · {resource.format.toUpperCase()}
+                </span>
+
+                <h3>{resource.title}</h3>
+
+                <p>{resource.description}</p>
+
+                <div className="catalog-progress-row">
+                  <span>Completion</span>
+                  <strong>{resource.completion_percentage}%</strong>
+                </div>
+
+                <div className="progress-line">
+                  <i
+                    style={{
+                      width: `${resource.completion_percentage}%`,
+                    }}
+                  />
+                </div>
+
+                <div className="resource-status-row">
+                  <span
+                    className={`resource-status status-${resource.status}`}
+                  >
+                    {resource.status.replace("_", " ")}
+                  </span>
+
+                  <span className="resource-duration">
+                    <Clock3 size={13} />
+                    {resource.duration} min
+                  </span>
+                </div>
+
+                {/* Not started */}
+                {resource.status === "not_started" && (
+                  <button
+                    className="button button-soft button-xs resource-action"
+                    onClick={() =>
+                      saveResourceProgress(resource, "in_progress", 0)
+                    }
+                    disabled={isUpdating}
+                  >
+                    {isUpdating ? "Starting..." : "Start Learning"}
+                    <ArrowRight size={13} />
+                  </button>
+                )}
+
+                {/* In progress */}
+                {resource.status === "in_progress" && (
+                  <div className="resource-progress-control">
+
+                    <div className="resource-progress-label">
+                      <span>Update completion</span>
+                      <strong>{percentage}%</strong>
+                    </div>
+
+                    <input
+                      type="range"
+                      min="0"
+                      max="99"
+                      step="1"
+                      className="resource-progress-range"
+                      value={percentage}
+                      onChange={(event) =>
+                        setDraftProgress((previous) => ({
+                          ...previous,
+                          [resource.resource_id]: Number(event.target.value),
+                        }))
+                      }
+                    />
+
+                    <button
+                      className="button button-primary button-xs resource-action"
+                      onClick={() =>
+                        saveResourceProgress(
+                          resource,
+                          "in_progress",
+                          Number(percentage)
+                        )
+                      }
+                      disabled={isUpdating}
+                    >
+                      {isUpdating ? "Saving..." : "Save Progress"}
+                    </button>
+
+                    <button
+                      className="button button-soft button-xs resource-action"
+                      onClick={() =>
+                        saveResourceProgress(resource, "completed", 100)
+                      }
+                      disabled={isUpdating}
+                    >
+                      Mark as Completed
+                      <CheckCircle2 size={14} />
+                    </button>
+
+                  </div>
+                )}
+
+                {/* Completed */}
+                {resource.status === "completed" && (
+                  <div className="resource-completed-message">
+                    <CheckCircle2 size={16} />
+                    Successfully completed
+                  </div>
+                )}
+
+              </div>
+            </article>
+          );
+        })}
+
       </div>
 
-      {filteredCourses.length === 0 && (
+      {filteredResources.length === 0 && (
         <div className="panel empty-state">
           <Search size={27} />
           <h3>No learning resources found</h3>
-          <p>Try another search term or category.</p>
+          <p>Try another search term or topic.</p>
         </div>
       )}
-    </>
+
+    </div>
   );
 }
 
@@ -621,9 +1212,63 @@ function AssessmentsPage() {
 }
 
 function ProgressPage() {
-  const activeCourses = courseCatalog.filter((course) => course.progress > 0);
-  const completedCourses = courseCatalog.filter((course) => course.progress === 100).length;
-  const overallProgress = Math.round(courseCatalog.reduce((total, course) => total + course.progress, 0) / courseCatalog.length);
+  const [resources, setResources] = useState([]);
+  const [summary, setSummary] = useState({
+    total_resources: 0,
+    started_resources: 0,
+    completed_resources: 0,
+    overall_progress: 0,
+  });
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    async function loadProgress() {
+      try {
+        setLoading(true);
+        setError("");
+
+        const response = await fetch("/api/students/1/resources");
+        const data = await response.json();
+
+        if (!response.ok || data.status !== "success") {
+          throw new Error(data.message || "Unable to load learning progress.");
+        }
+
+        setResources(data.resources || []);
+
+        setSummary({
+          total_resources: data.summary?.total_resources ?? 0,
+          started_resources: data.summary?.started_resources ?? 0,
+          completed_resources: data.summary?.completed_resources ?? 0,
+          overall_progress: data.summary?.overall_progress ?? 0,
+        });
+      } catch (err) {
+        setError(err.message);
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    loadProgress();
+  }, []);
+
+  if (loading) {
+    return (
+      <div className="assessment-loading">
+        <LoaderCircle size={28} />
+        <p>Loading your learning progress...</p>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="assessment-error">
+        {error}
+      </div>
+    );
+  }
 
   return (
     <>
@@ -631,38 +1276,107 @@ function ProgressPage() {
         <div>
           <span className="eyebrow">YOUR LEARNING JOURNEY</span>
           <h2>Progress</h2>
-          <p>Review your learning activity and course completion.</p>
+          <p>Review your learning activity and resource completion.</p>
         </div>
-        <span className="assessment-count"><TrendingUp size={16} /> Learning overview</span>
+        <span className="assessment-count">
+          <TrendingUp size={16} /> Learning overview
+        </span>
       </div>
 
       <section className="stat-grid progress-stat-grid">
-        <StatCard icon={TrendingUp} label="Overall progress" value={`${overallProgress}%`} note="Across listed resources" tone="purple" />
-        <StatCard icon={BookOpen} label="Resources started" value={activeCourses.length} note="Learning in progress" tone="blue" />
-        <StatCard icon={Award} label="Resources completed" value={completedCourses} note="Completed learning resources" tone="pink" />
-        <StatCard icon={Target} label="Available resources" value={courseCatalog.length} note="In your learning space" tone="orange" />
+        <StatCard
+          icon={TrendingUp}
+          label="Overall progress"
+          value={`${summary.overall_progress}%`}
+          note="Across all learning resources"
+          tone="purple"
+        />
+
+        <StatCard
+          icon={BookOpen}
+          label="Resources started"
+          value={summary.started_resources}
+          note="Started or completed"
+          tone="blue"
+        />
+
+        <StatCard
+          icon={Award}
+          label="Resources completed"
+          value={summary.completed_resources}
+          note="Successfully completed"
+          tone="pink"
+        />
+
+        <StatCard
+          icon={Target}
+          label="Available resources"
+          value={summary.total_resources}
+          note="In your learning space"
+          tone="orange"
+        />
       </section>
 
       <section className="panel progress-list-panel">
-        <PanelHeading title="Course progress" subtitle="A simple overview of your current learning status" />
+        <PanelHeading
+          title="Learning resource progress"
+          subtitle="Your actual learning activity saved in EduPilot"
+        />
+
         <div className="learning-list">
-          {courseCatalog.map((course) => {
-            const Icon = course.icon;
-            return (
-              <div className="learning-list-card" key={course.id}>
-                <div className={`course-symbol tone-${course.tone}`}><Icon size={23} /></div>
-                <div className="learning-list-info">
-                  <span className="mini-label">{course.category}</span>
-                  <strong>{course.title}</strong>
-                  <small>{course.progress}% completed · {course.lessons} lessons</small>
-                  <div className="progress-line"><i style={{ width: `${course.progress}%` }} /></div>
+          {resources.length === 0 ? (
+            <p>No learning resources are currently available.</p>
+          ) : (
+            resources.map((resource) => {
+              const percentage = Number(
+                resource.completion_percentage || 0
+              );
+
+              const status =
+                resource.status || "not_started";
+
+              const statusLabel = {
+                not_started: "Not started",
+                in_progress: "In progress",
+                completed: "Completed",
+              }[status] || "Not started";
+
+              return (
+                <div
+                  className="learning-list-card"
+                  key={resource.resource_id}
+                >
+                  <div className="course-symbol tone-purple">
+                    <BookOpen size={23} />
+                  </div>
+
+                  <div className="learning-list-info">
+                    <span className="mini-label">
+                      {resource.topic} · {resource.format}
+                    </span>
+
+                    <strong>{resource.title}</strong>
+
+                    <small>
+                      {percentage}% completed
+                      {resource.duration
+                        ? ` · ${resource.duration} minutes`
+                        : ""}
+                    </small>
+
+                    <div className="progress-line">
+                      <i style={{ width: `${percentage}%` }} />
+                    </div>
+                  </div>
+
+                  <span className="progress-status-label">
+                    {statusLabel}
+                  </span>
                 </div>
-                <span className="progress-status-label">{course.progress === 100 ? "Completed" : course.progress > 0 ? "In progress" : "Not started"}</span>
-              </div>
-            );
-          })}
+              );
+            })
+          )}
         </div>
-        <p className="assessment-note">Progress values are demonstration data until student activity is connected to SQLite.</p>
       </section>
     </>
   );

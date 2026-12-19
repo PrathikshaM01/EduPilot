@@ -100,7 +100,7 @@ function MyProfile() {
           </div>
         </div>
 
-        <div className="profile-avatar">
+        <div className="profile-avatar profile-avatar-styled">
           <UserRound size={38} />
         </div>
 
@@ -154,16 +154,16 @@ function MyProfile() {
 
           <button
             type="submit"
-            className="primary-button"
-            disabled={saving}
-          >
-            {saving ? (
-              <LoaderCircle size={17} />
-            ) : (
-              <Save size={17} />
-            )}
-            {saving ? "Saving..." : "Save Changes"}
-          </button>
+            className="profile-save-button"
+            disabled={saving} >
+           
+           {saving ? (
+            <LoaderCircle size={17} />
+           ) : (
+             <Save size={17} />
+           )}
+           {saving ? "Saving..." : "Save Changes"}
+        </button>
         </form>
       </div>
     </div>

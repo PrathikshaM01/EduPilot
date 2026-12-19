@@ -23,6 +23,78 @@ QUIZZES = {
         }
     ],
 
+        "JavaScript": [
+        {
+            "question_id": 401,
+            "question": "Which keyword declares a block-scoped variable that cannot be reassigned?",
+            "options": ["var", "let", "const", "static"],
+            "correct_answer": "const",
+            "explanation": "The const keyword declares a block-scoped binding that cannot be reassigned."
+        },
+        {
+            "question_id": 402,
+            "question": "Which method converts a JSON string into a JavaScript value?",
+            "options": ["JSON.stringify()", "JSON.parse()", "JSON.convert()", "JSON.read()"],
+            "correct_answer": "JSON.parse()",
+            "explanation": "JSON.parse() converts a JSON-formatted string into a JavaScript value."
+        },
+        {
+            "question_id": 403,
+            "question": "Which event occurs when a user clicks an HTML element?",
+            "options": ["submit", "change", "click", "load"],
+            "correct_answer": "click",
+            "explanation": "The click event is triggered when an element is clicked."
+        }
+    ],
+
+        "Database Management": [
+        {
+            "question_id": 501,
+            "question": "Which SQL statement retrieves records from a database table?",
+            "options": ["INSERT", "SELECT", "UPDATE", "DELETE"],
+            "correct_answer": "SELECT",
+            "explanation": "SELECT retrieves data from database tables."
+        },
+        {
+            "question_id": 502,
+            "question": "Which SQL clause filters records based on a condition?",
+            "options": ["ORDER BY", "GROUP BY", "WHERE", "FROM"],
+            "correct_answer": "WHERE",
+            "explanation": "WHERE filters records using specified conditions."
+        },
+        {
+            "question_id": 503,
+            "question": "Which SQL command inserts a new record into a table?",
+            "options": ["CREATE TABLE", "INSERT INTO", "ALTER TABLE", "DROP TABLE"],
+            "correct_answer": "INSERT INTO",
+            "explanation": "INSERT INTO adds new records to a database table."
+        }
+    ],
+
+        "Java": [
+        {
+            "question_id": 601,
+            "question": "Which keyword is used to create an object from a Java class?",
+            "options": ["class", "this", "new", "static"],
+            "correct_answer": "new",
+            "explanation": "The new keyword creates an object and invokes its constructor."
+        },
+        {
+            "question_id": 602,
+            "question": "Which Java primitive data type represents whole numbers?",
+            "options": ["float", "int", "boolean", "char"],
+            "correct_answer": "int",
+            "explanation": "The int primitive type represents 32-bit signed whole numbers."
+        },
+        {
+            "question_id": 603,
+            "question": "Which keyword allows one Java class to inherit from another class?",
+            "options": ["implements", "extends", "inherits", "instanceof"],
+            "correct_answer": "extends",
+            "explanation": "The extends keyword establishes class inheritance in Java."
+        }
+    ],
+
     "Data Structures": [
         {
             "question_id": 201,
@@ -71,3 +143,4 @@ QUIZZES = {
         }
     ]
 }
+
